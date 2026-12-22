@@ -1,0 +1,16 @@
+{
+  "name": "whatsapp-lead-triage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A WhatsApp message is classified by an AI model, checked by rules, saved in a CRM and handed to a person when in doubt. n8n workflows, stand-in services and tests.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-workflows.js",
+    "test": "node --test",
+    "demo": "node scripts/demo.js",
+    "services": "node scripts/services.js",
+    "evaluate": "node scripts/evaluate.js"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

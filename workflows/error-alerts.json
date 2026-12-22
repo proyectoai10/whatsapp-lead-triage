@@ -1,0 +1,94 @@
+{
+  "id": "demoTriageAlert1",
+  "name": "Demo - Triage error alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Error alerts\nSet this workflow as the **Error workflow** in the settings of the triage workflow.\n\nSet your own address in \"Notify\": Slack, Discord, or any webhook.",
+        "width": 620,
+        "height": 180
+      },
+      "id": "00000000-0000-4000-8000-000000000019",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000020",
+      "name": "On any error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code node: \"Build alert\"\n// Turns n8n's error payload into a message a person can act on.\nconst { execution = {}, workflow = {} } = $json;\nconst error = execution.error || {};\n\n// Never forward raw payloads: they can hold customer data or credentials.\nconst clean = String(error.message || 'Unknown error')\n  .replace(/[\\w.+-]+@[\\w-]+\\.[\\w.]+/g, '[email]')\n  .replace(/\\+?\\d[\\d\\s-]{7,}\\d/g, '[number]')\n  .slice(0, 300);\n\nreturn [\n  {\n    json: {\n      title: `Workflow failed: ${workflow.name || 'unnamed'}`,\n      node: execution.lastNodeExecuted || 'unknown node',\n      message: clean,\n      link: execution.url || null,\n      retryOf: execution.retryOf || null,\n    },\n  },\n];"
+      },
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "Build alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3401/alerts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Notify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "On any error": {
+      "main": [
+        [
+          {
+            "node": "Build alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build alert": {
+      "main": [
+        [
+          {
+            "node": "Notify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
